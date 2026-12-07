@@ -2,6 +2,5 @@
 .env
 # ARQUIVOS GERADOS
 __pycache__/
-*.pyc
 .venv/
 .vercel/
