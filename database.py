@@ -1,18 +1,19 @@
-import mysql.connector
-from mysql.connector import Error
+import os
+import psycopg
+from psycopg import Error
+from psycopg.rows import dict_row
 # ELE QUE SE CONECTA ->->
 def conectar():
     try:
-        conexao = mysql.connector.connect(
-        host="localhost", # ENDEREÇO - MINHA MÁQUINA
-        user="root", # USUÁRIO
-        password="senai", # SENHA
-        database="estodolist" # DATABASE CRIADO
+        conexao = psycopg.connect(
+            os.environ["DATABASE_URL"],
+            row_factory=dict_row,
+            prepare_threshold=None,
+            connect_timeout=10,
         )
 
-        cursor = conexao.cursor(dictionary=True)
+        cursor = conexao.cursor()
 # SE CONECTA COM O BANCO DE DADOS E O CURSOR É O OPERADOR QUE MANIPULA O BANCO DE DADOS
-
         return conexao, cursor
         # RETORNA DUAS INFORMAÇÕES: CONEXÃO E CURSOR
     except Error as erro:
@@ -64,7 +65,7 @@ def consultar_tarefa():
                 idTarefa AS idtarefa,  
                 dataPrazo AS data_prazo,
                 nomeTarefa AS nome_tarefa,
-                statusTarefa AS status,
+                status,
                 descricao,
                 categoria,
                 prioridade

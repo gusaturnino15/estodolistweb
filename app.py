@@ -1,10 +1,23 @@
 # IMPORTAÇÕES
+import os
 from datetime import date
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, session, redirect, flash
 from database import (consultar_tarefa, inserir_tarefa, buscar_tarefa, concluir_tarefa, alterar_tarefa, apagar_tarefa, reabrir_tarefa)
 
-app = Flask(__name__)
-app.secret_key = "senai"
+load_dotenv()
+
+app = Flask(__name__, static_folder="public", static_url_path="")
+
+app.secret_key = os.environ["SECRET_KEY"]
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_SENHA = os.environ["ADMIN_SENHA"]
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
+)
 
 def validar_tarefa(nome, descricao, categoria, prazo, prioridade, prazo_atual=None):
     erros = []
@@ -29,12 +42,6 @@ def validar_tarefa(nome, descricao, categoria, prazo, prioridade, prazo_atual=No
         erros.append("Prazo: informe uma data válida.")
 
     return erros
-
-
-# DADOS DE ACESSO DO ADMIN
-ADM_EMAIL = "gustavo.saturnino@gmail.com"
-ADM_SENHA = "seil@#123"
-
 
 # VARIAVEL 
 CATEGORIAS = ["Escola", "Trabalho", "Projetos", "Pessoal", "Video Game", "Outros"]
@@ -65,7 +72,7 @@ def login():
     email = request.form.get("email") # PEGANDO O EMAIL QUE ESTAVA NO FORM HTML
     senha = request.form.get("senha") # ESSA INFORMAÇÃO ESTA NO ATRIBUTO NAME 
 
-    if email == ADM_EMAIL and senha == ADM_SENHA:
+    if email == ADMIN_EMAIL and senha == ADMIN_SENHA:
         session["login"] = True # CRIA A SESSAO LOGIN
         return redirect("/") # REDIRECIONA PARA A ROTA INICIAL
     else:
